@@ -168,7 +168,7 @@ footer .btn{color:#fff;border-color:rgba(255,255,255,.5)}
 </header>
 
 <nav class="nav" aria-label="Sections"><div>
-  <a href="#highlight" data-k="hl"></a><a href="#full" data-k="full"></a><a href="#photos" data-k="photos"></a>
+  <a href="#highlight" data-k="hl"></a><a href="#photos" data-k="photos"></a>
   <span class="sep"></span>
   <button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ms">BM</button>
 </div></nav>
@@ -177,11 +177,6 @@ footer .btn{color:#fff;border-color:rgba(255,255,255,.5)}
   <section class="sec" id="highlight"><div class="wrap">
     <div class="sh"><div><div class="kick" data-k="k1"></div><h2 data-k="hl"></h2></div><span class="len" id="hlLen"></span></div>
     <div class="glass" id="hlPlayer"></div>
-  </div></section>
-
-  <section class="sec" id="full"><div class="wrap">
-    <div class="sh"><div><div class="kick" data-k="k2"></div><h2 data-k="full"></h2></div><span class="len" id="fullLen"></span></div>
-    <div class="glass" id="fullPlayer"></div>
   </div></section>
 
   <section class="sec" id="photos"><div class="wrap">
@@ -227,8 +222,6 @@ const EVENT = {
   desc:      "",                // optional one-line intro
   highlight: "https://youtu.be/w_TbJpjlAi8",   // highlight video link
   highlightLength: "",          // e.g. "3:45"
-  full:      "",                // full event video link
-  fullLength: "",               // e.g. "2:15:30"
   photoLink: "https://drive.google.com/drive/folders/1pkgdd3IpoXkmowSthieH9We_SdiV6kEZ?usp=sharing",  // "Download all photos"
   /* PHOTOS — 54 photos from the Google Drive folder "COWAY" (in file-name order).
      Other options: photos(120, "photos/", ".jpg") for files in your repo, or a list of image links. */
@@ -287,7 +280,7 @@ function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("on");c
 function player(el,u){
   if(!u){el.innerHTML=`<div class="soon">${esc(t("soon"))}</div>`;return}
   const y=ytId(u),img=y?`https://img.youtube.com/vi/${y}/maxresdefault.jpg`:(PH[0]&&PH[0].full)||"";
-  el.innerHTML=`${img?`<img src="${esc(img)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('maxresdefault','hqdefault')}">`:""}<button aria-label="Play video"><span class="play"><svg width="34" height="34" viewBox="0 0 24 24">${I.play}</svg></span></button>`;
+  el.innerHTML=`${img?`<img src="${esc(img)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('maxresdefault','hqdefault')}" onload="if(this.naturalWidth&&this.naturalWidth<=120&&this.src.includes('maxresdefault')){this.dataset.f=1;this.src=this.src.replace('maxresdefault','hqdefault')}">`:""}<button aria-label="Play video"><span class="play"><svg width="34" height="34" viewBox="0 0 24 24">${I.play}</svg></span></button>`;
   el.querySelector("button").onclick=()=>{el.innerHTML=`<iframe src="${esc(embedUrl(u))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(EVENT.client)}"></iframe>`};
 }
 
@@ -309,8 +302,7 @@ function render(){
   $("#copy").textContent=t("copy");$("#share").textContent=t("share");
   $("#share").href="https://wa.me/?text="+encodeURIComponent(full+"\n"+location.href.split("#")[0]);
   $("#hlLen").innerHTML=EVENT.highlightLength?ic(I.clock)+esc(EVENT.highlightLength):"";
-  $("#fullLen").innerHTML=EVENT.fullLength?ic(I.clock)+esc(EVENT.fullLength):"";
-  player($("#hlPlayer"),EVENT.highlight);player($("#fullPlayer"),EVENT.full);
+  player($("#hlPlayer"),EVENT.highlight);
 
   const p=PH;
   $("#gal").innerHTML=p.length?p.map((u,i)=>`<figure class="pf"><button data-i="${i}" aria-label="Photo ${i+1}"><img loading="lazy" src="${esc(u.thumb)}" ${u.alt?`data-alt="${esc(u.alt.replace("=w2000","=w900"))}" ${ONERR}`:""} alt="${esc(full)} — ${i+1}"></button>
@@ -333,7 +325,7 @@ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;tr
 /* nav highlight */
 const links=[...document.querySelectorAll(".nav a")];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
-["highlight","full","photos"].forEach(id=>io.observe(document.getElementById(id)));
+["highlight","photos"].forEach(id=>io.observe(document.getElementById(id)));
 
 /* lightbox */
 let li=0;
